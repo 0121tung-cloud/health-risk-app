@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>健康日誌與風險評估</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="page">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◐</span>
+        <div>
+          <h1>智慧健康日誌</h1>
+          <p class="tagline">用決策樹，把睡眠、活動量與心情，翻譯成一個你看得懂的風險等級</p>
+        </div>
+      </div>
+      <div class="today" id="todayLabel">—</div>
+    </header>
+
+    <main class="layout">
+
+      <!-- 左側：今日風險儀表 + 輸入表單 -->
+      <section class="col col-left">
+
+        <div class="card gauge-card">
+          <h2 class="card-title">目前風險等級</h2>
+          <div class="gauge-wrap">
+            <svg id="gaugeSvg" viewBox="0 0 220 130" class="gauge-svg">
+              <!-- 三段色弧：低 / 中 / 高，由 app.js 動態畫指針 -->
+              <path d="M 20 110 A 90 90 0 0 1 75 26"  class="arc arc-low" />
+              <path d="M 75 26  A 90 90 0 0 1 145 26" class="arc arc-medium" />
+              <path d="M 145 26 A 90 90 0 0 1 200 110" class="arc arc-high" />
+              <line id="gaugeNeedle" x1="110" y1="110" x2="110" y2="35" class="gauge-needle" />
+              <circle cx="110" cy="110" r="6" class="gauge-pivot" />
+            </svg>
+            <div class="gauge-readout">
+              <span id="riskLabel" class="risk-label">尚無資料</span>
+              <span id="riskDate" class="risk-date">—</span>
+            </div>
+          </div>
+          <ul class="legend">
+            <li><span class="dot dot-low"></span>低風險</li>
+            <li><span class="dot dot-medium"></span>中風險</li>
+            <li><span class="dot dot-high"></span>高風險</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" id="formTitle">記錄今天的數據</h2>
+          <form id="logForm">
+            <input type="hidden" id="editingId" value="" />
+
+            <label class="field">
+              <span>日期</span>
+              <input type="date" id="logDate" required />
+            </label>
+
+            <label class="field">
+              <span>睡眠時數（小時）</span>
+              <input type="number" id="sleepHours" step="0.1" min="0" max="24" placeholder="例如 7.5" required />
+            </label>
+
+            <label class="field">
+              <span>步數</span>
+              <input type="number" id="steps" min="0" placeholder="例如 6500" required />
+            </label>
+
+            <label class="field">
+              <span>心情分數（1～10）</span>
+              <input type="number" id="moodScore" min="1" max="10" placeholder="例如 7" required />
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn btn-primary">送出紀錄</button>
+              <button type="button" id="cancelEditBtn" class="btn btn-ghost hidden">取消編輯</button>
+            </div>
+            <p id="formMsg" class="form-msg"></p>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- 右側：趨勢圖 + 歷史紀錄 + 進階分析 -->
+      <section class="col col-right">
+
+        <div class="card">
+          <h2 class="card-title">過去 30 天趨勢</h2>
+          <canvas id="trendChart" height="160"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">歷史紀錄</h2>
+            <span class="muted" id="historyCount"></span>
+          </div>
+          <div class="table-wrap">
+            <table id="historyTable">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>睡眠(hr)</th>
+                  <th>步數</th>
+                  <th>心情</th>
+                  <th>風險等級</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr><td colspan="6" class="muted">載入中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card advanced-card">
+          <button id="toggleInfoGain" class="btn btn-outline" type="button">
+            進階分析：資訊增益（Information Gain）
+          </button>
+          <div id="infoGainPanel" class="info-gain-panel hidden"></div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      期末挑戰 · 題目 A · 智慧健康日誌與風險評估系統 — Frontend → API → DB → 決策樹
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
